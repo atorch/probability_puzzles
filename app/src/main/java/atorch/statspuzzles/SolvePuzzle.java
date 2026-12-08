@@ -28,6 +28,9 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 
 import androidx.fragment.app.Fragment;
@@ -82,8 +85,20 @@ public class SolvePuzzle extends AppCompatActivity {
         puzzlePager = findViewById(R.id.pager);
         puzzlePager.setAdapter(new AppSectionsPagerAdapter(this, level, res));
 
-
-
+        // The app draws edge-to-edge, and on newer Android versions windowSoftInputMode=
+        // "adjustResize" (set on this activity in the manifest) no longer actually resizes the
+        // window for the keyboard -- apps are expected to consume the IME WindowInsets themselves.
+        // Without that, the keyboard can cover the answer field on long puzzles (or small screens),
+        // leaving the user unable to see what they're typing.
+        //
+        // Shrinking the pager gives each page the same behavior adjustResize would: its ScrollView
+        // really gets shorter, so it keeps the focused field in view on its own, both when the
+        // keyboard opens and as the user types.
+        ViewCompat.setOnApplyWindowInsetsListener(puzzlePager, (view, windowInsets) -> {
+            Insets imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), imeInsets.bottom);
+            return windowInsets;
+        });
         puzzlePager.setCurrentItem(indexFirstUnsolvedPuzzle());
     }
 
