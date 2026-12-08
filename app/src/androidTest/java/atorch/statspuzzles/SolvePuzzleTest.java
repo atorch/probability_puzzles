@@ -40,6 +40,8 @@ import static org.junit.Assert.assertTrue;
 @RunWith(AndroidJUnit4.class)
 public class SolvePuzzleTest {
 
+    private ActivityScenario<SolvePuzzle> scenario;
+
     @Before
     public void setUp() {
         Intents.init();
@@ -47,6 +49,9 @@ public class SolvePuzzleTest {
 
     @After
     public void tearDown() {
+        if (scenario != null) {
+            scenario.close();
+        }
         Intents.release();
     }
 
@@ -55,7 +60,7 @@ public class SolvePuzzleTest {
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, SolvePuzzle.class);
         intent.putExtra(SolvePuzzle.LEVEL, 0);
-        ActivityScenario.launch(intent);
+        scenario = ActivityScenario.launch(intent);
 
         // On smaller screens, the button might be off-screen, so we scroll to it first.
         // isDisplayed() is still needed to ensure we click the button in the currently visible
@@ -82,7 +87,7 @@ public class SolvePuzzleTest {
         Context context = ApplicationProvider.getApplicationContext();
         Intent intent = new Intent(context, SolvePuzzle.class);
         intent.putExtra(SolvePuzzle.LEVEL, LEVEL_WITH_LONG_PUZZLE);
-        ActivityScenario<SolvePuzzle> scenario = ActivityScenario.launch(intent);
+        scenario = ActivityScenario.launch(intent);
 
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
 
@@ -127,9 +132,9 @@ public class SolvePuzzleTest {
         up.recycle();
 
         // Poll until the measured position stabilizes with the IME showing. The keyboard
-        // animates in, and the app then asynchronously scrolls the focused field into view (see
-        // SolvePuzzleFragment's insets/layout listeners), so we can't just stop at the first sign
-        // of a non-zero IME inset -- we need to wait for things to settle.
+        // animates in, and the page's ScrollView then asynchronously scrolls the focused field into
+        // view (see the insets listener in SolvePuzzle), so we can't just stop at the first sign of
+        // a non-zero IME inset -- we need to wait for things to settle.
         int[] measurements = new int[3]; // [editTextBottom, imeBottomInset, visibleBottom]
         int previousEditTextBottom = Integer.MIN_VALUE;
         long deadlineMillis = System.currentTimeMillis() + 8000;
